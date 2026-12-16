@@ -709,4 +709,133 @@
       width: 220px;
     }
   }
+
+.apps-view {
+    background: transparent;
+  }
+
+  .apps-toolbar {
+    margin: 12px 14px 0;
+    padding: 12px;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 86%, var(--pl-fg) 8%);
+    border-radius: var(--pl-radius-lg);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pl-card) 94%, var(--pl-bg)), color-mix(in srgb, var(--pl-card) 82%, var(--pl-bg)));
+    box-shadow: var(--pl-shadow-sm);
+  }
+
+  .apps-error {
+    margin: 10px 14px 0;
+  }
+
+  .filter-box {
+    height: 34px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--pl-bg) 86%, var(--pl-muted) 14%);
+    box-shadow: inset 0 1px 2px color-mix(in srgb, var(--pl-fg) 4%, transparent);
+  }
+
+  .filter-box:focus-within {
+    border-color: color-mix(in srgb, var(--pl-primary) 62%, var(--pl-border));
+    box-shadow: var(--pl-ring);
+  }
+
+  .apps-body {
+    margin: 0 14px 14px;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 88%, var(--pl-fg) 6%);
+    border-radius: var(--pl-radius-lg);
+    background: color-mix(in srgb, var(--pl-card) 88%, var(--pl-bg));
+    box-shadow: var(--pl-shadow-sm);
+  }
+
+  .apps-list-pane {
+    width: 320px;
+  }
+
+  .list-meta {
+    padding: 10px 14px;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+    background: color-mix(in srgb, var(--pl-muted) 22%, transparent);
+  }
+
+  .apps-list {
+    padding: 6px;
+  }
+
+  .app-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    transition:
+      background 0.14s ease,
+      border-color 0.14s ease,
+      box-shadow 0.14s ease;
+  }
+
+  .app-item:hover {
+    background: color-mix(in srgb, var(--pl-primary) 5%, transparent);
+  }
+
+  .app-item.selected {
+    background: color-mix(in srgb, var(--pl-primary) 9%, transparent);
+    border-color: color-mix(in srgb, var(--pl-primary) 26%, transparent);
+    box-shadow: inset 2px 0 0 var(--pl-primary);
+  }
+
+  .app-sub {
+    color: color-mix(in srgb, var(--pl-muted-fg) 78%, transparent);
+  }
+
+  .app-count {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--pl-muted) 55%, transparent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .detail-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--pl-border);
+    background: color-mix(in srgb, var(--pl-card) 58%, transparent);
+  }
+
+  .detail-title strong {
+    font-size: 13.5px;
+    letter-spacing: -0.01em;
+  }
+
+  .detail-body {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .field-list {
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--pl-card) 70%, transparent);
+    box-shadow: var(--pl-shadow-xs);
+  }
+
+  .field-row {
+    padding: 9px 12px;
+    transition: background 0.13s ease;
+  }
+
+  .field-row:hover {
+    background: color-mix(in srgb, var(--pl-primary) 4%, transparent);
+  }
+
+  .field-key {
+    font-size: 12px;
+    color: color-mix(in srgb, var(--pl-primary) 72%, var(--pl-fg));
+  }
+
+  .add-field-form {
+    max-width: 660px;
+    padding: 13px;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 80%, transparent);
+    border-radius: 10px;
+    background-color: color-mix(in srgb, var(--pl-muted) 30%, transparent);
+    background-image: radial-gradient(color-mix(in srgb, var(--pl-fg) 6%, transparent) 0.7px, transparent 0.7px);
+    background-size: 14px 14px;
+  }
 </style>

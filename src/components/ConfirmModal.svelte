@@ -108,4 +108,34 @@
     border-top: 1px solid var(--pl-border);
     background: color-mix(in srgb, var(--pl-muted) 45%, transparent);
   }
+
+.overlay {
+    background: color-mix(in srgb, var(--pl-fg) 38%, transparent);
+    backdrop-filter: blur(6px);
+    animation: pl-fade-up 0.16s ease-out both;
+  }
+
+  .dialog {
+    border-color: color-mix(in srgb, var(--pl-border) 82%, var(--pl-fg) 10%);
+    border-radius: 14px;
+    box-shadow:
+      0 28px 84px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 color-mix(in srgb, var(--pl-bg) 30%, transparent);
+    animation: pl-pop 0.18s ease-out both;
+  }
+
+  .dialog-head h2 {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .dialog-body p {
+    line-height: 1.6;
+  }
+
+  .dialog-actions {
+    padding: 12px 16px 14px;
+    background: color-mix(in srgb, var(--pl-muted) 38%, transparent);
+  }
 </style>

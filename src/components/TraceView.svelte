@@ -557,4 +557,94 @@
     display: flex;
     justify-content: flex-end;
   }
+
+.trace-view {
+    background: transparent;
+  }
+
+  .trace-toolbar {
+    margin: 12px 14px 0;
+    padding: 12px;
+    gap: 10px;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 86%, var(--pl-fg) 8%);
+    border-radius: var(--pl-radius-lg);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pl-card) 94%, var(--pl-bg)), color-mix(in srgb, var(--pl-card) 82%, var(--pl-bg)));
+    box-shadow: var(--pl-shadow-sm);
+  }
+
+  .trace-hint {
+    padding: 9px 18px 0;
+    border-bottom: 0;
+    font-size: 11.5px;
+  }
+
+  .trace-error {
+    margin: 10px 14px 0;
+  }
+
+  .trace-summary {
+    margin: 10px 14px 0;
+    padding: 8px 12px;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 84%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--pl-card) 72%, transparent);
+    box-shadow: var(--pl-shadow-xs);
+  }
+
+  .summary-pill {
+    padding: 3px 9px;
+    background: color-mix(in srgb, var(--pl-primary) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--pl-primary) 22%, transparent);
+  }
+
+  .trace-body {
+    margin: 8px 14px 14px;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 88%, var(--pl-fg) 6%);
+    border-radius: var(--pl-radius-lg);
+    background: color-mix(in srgb, var(--pl-card) 88%, var(--pl-bg));
+    box-shadow: var(--pl-shadow-sm);
+  }
+
+  .timeline {
+    padding: 10px 14px 22px;
+  }
+
+  .trace-card {
+    border: 1px solid color-mix(in srgb, var(--pl-border) 86%, var(--pl-fg) 6%);
+    border-radius: 10px;
+    background: linear-gradient(180deg, var(--pl-card), color-mix(in srgb, var(--pl-card) 88%, var(--pl-muted) 12%));
+    box-shadow: var(--pl-shadow-xs);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .trace-card:hover {
+    border-color: color-mix(in srgb, var(--pl-primary) 28%, var(--pl-border));
+    box-shadow: var(--pl-shadow-sm);
+  }
+
+  .card-head {
+    padding: 8px 11px;
+  }
+
+  .card-head:hover {
+    background: color-mix(in srgb, var(--pl-primary) 5%, transparent);
+  }
+
+  .preview-text {
+    line-height: 1.55;
+  }
+
+  .card-expanded {
+    padding: 9px 11px 11px;
+    background: color-mix(in srgb, var(--pl-muted) 28%, transparent);
+  }
+
+  .trace-extra {
+    padding: 9px 11px;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 80%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--pl-card) 60%, transparent);
+  }
 </style>

@@ -855,4 +855,139 @@
     margin-top: 6px;
     max-height: 240px;
   }
+
+.alarms-view {
+    background: transparent;
+  }
+
+  .alarms-toolbar {
+    margin: 12px 14px 0;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 86%, var(--pl-fg) 8%);
+    border-radius: var(--pl-radius-lg);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pl-card) 94%, var(--pl-bg)), color-mix(in srgb, var(--pl-card) 82%, var(--pl-bg)));
+    box-shadow: var(--pl-shadow-sm);
+  }
+
+  .subtabs {
+    padding: 3px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--pl-muted) 45%, transparent);
+  }
+
+  .subtab {
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-weight: 550;
+  }
+
+  .subtab.active {
+    color: var(--pl-primary);
+    font-weight: 650;
+    box-shadow:
+      0 1px 1px rgba(9, 9, 11, 0.06),
+      0 0 0 1px color-mix(in srgb, var(--pl-border) 70%, transparent);
+  }
+
+  .view-banner {
+    margin: 10px 14px 0;
+  }
+
+  .rules-body {
+    margin: 0 14px 14px;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 88%, var(--pl-fg) 6%);
+    border-radius: var(--pl-radius-lg);
+    background: color-mix(in srgb, var(--pl-card) 88%, var(--pl-bg));
+    box-shadow: var(--pl-shadow-sm);
+  }
+
+  .rules-table thead th {
+    padding: 9px 12px;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    background: color-mix(in srgb, var(--pl-card) 92%, var(--pl-bg));
+    backdrop-filter: blur(10px);
+  }
+
+  .rules-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--pl-hairline);
+  }
+
+  .rules-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .rule-row:hover td {
+    background: color-mix(in srgb, var(--pl-primary) 4.5%, transparent);
+  }
+
+  .rule-row.expanded td {
+    background: color-mix(in srgb, var(--pl-primary) 7%, transparent);
+  }
+
+  .expand-row td {
+    background: color-mix(in srgb, var(--pl-muted) 22%, transparent);
+  }
+
+  .rule-detail {
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--pl-card);
+    box-shadow: var(--pl-shadow-xs);
+  }
+
+  .status-on {
+    background: color-mix(in srgb, var(--pl-success) 11%, var(--pl-bg));
+    border-color: color-mix(in srgb, var(--pl-success) 24%, transparent);
+  }
+
+  .status-off {
+    background: color-mix(in srgb, var(--pl-muted) 75%, var(--pl-bg));
+    border-color: color-mix(in srgb, var(--pl-fg) 8%, transparent);
+  }
+
+  .messages-meta {
+    margin: 10px 14px 0;
+    padding: 8px 12px;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 82%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--pl-card) 66%, transparent);
+    box-shadow: var(--pl-shadow-xs);
+  }
+
+  .messages-body {
+    margin: 10px 14px 14px;
+    overflow: auto;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 88%, var(--pl-fg) 6%);
+    border-radius: var(--pl-radius-lg);
+    background: color-mix(in srgb, var(--pl-card) 88%, var(--pl-bg));
+    box-shadow: var(--pl-shadow-sm);
+  }
+
+  .message-list {
+    padding: 10px 12px 18px;
+    gap: 8px;
+  }
+
+  .message-card {
+    border-color: color-mix(in srgb, var(--pl-border) 86%, var(--pl-fg) 6%);
+    border-radius: 10px;
+    background: linear-gradient(180deg, var(--pl-card), color-mix(in srgb, var(--pl-card) 90%, var(--pl-muted) 10%));
+    box-shadow: var(--pl-shadow-xs);
+  }
+
+  .message-head {
+    padding: 8px 11px;
+  }
+
+  .message-head:hover {
+    background: color-mix(in srgb, var(--pl-primary) 5%, transparent);
+  }
+
+  .message-body {
+    padding: 11px;
+    background: color-mix(in srgb, var(--pl-muted) 28%, transparent);
+  }
 </style>

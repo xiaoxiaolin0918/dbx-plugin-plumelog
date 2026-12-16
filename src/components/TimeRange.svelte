@@ -53,4 +53,8 @@
   input[type="datetime-local"] {
     width: 178px;
   }
+
+.time-range :global(.select) {
+    min-width: 128px;
+  }
 </style>

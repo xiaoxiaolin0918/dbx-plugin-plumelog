@@ -433,4 +433,89 @@
   .index-result {
     max-height: 360px;
   }
+
+.system-view {
+    background: transparent;
+  }
+
+  .system-toolbar {
+    margin: 12px 14px 0;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 86%, var(--pl-fg) 8%);
+    border-radius: var(--pl-radius-lg);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pl-card) 94%, var(--pl-bg)), color-mix(in srgb, var(--pl-card) 82%, var(--pl-bg)));
+    box-shadow: var(--pl-shadow-sm);
+  }
+
+  .system-body {
+    padding: 12px 14px 16px;
+    gap: 12px;
+  }
+
+  .card {
+    position: relative;
+    gap: 9px;
+    padding: 14px 15px;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 86%, var(--pl-fg) 6%);
+    border-radius: 12px;
+    background: linear-gradient(160deg, var(--pl-card), color-mix(in srgb, var(--pl-card) 86%, var(--pl-muted) 14%));
+    box-shadow: var(--pl-shadow-sm);
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pl-primary) 28%, transparent), transparent);
+    pointer-events: none;
+  }
+
+  .card-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--pl-primary) 18%, transparent), color-mix(in srgb, var(--pl-primary) 6%, transparent));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pl-primary) 18%, transparent);
+  }
+
+  .card-value {
+    font-family: var(--pl-mono);
+    font-size: 21px;
+    letter-spacing: -0.02em;
+  }
+
+  .card-sub {
+    font-family: var(--pl-mono);
+    font-size: 10.5px;
+  }
+
+  .queue-label {
+    font-size: 10.5px;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+  }
+
+  .conn-grid dt {
+    font-size: 11px;
+  }
+
+  .warnings-card {
+    background: color-mix(in srgb, var(--pl-warning) 4%, var(--pl-card));
+  }
+
+  .index-card {
+    gap: 11px;
+    padding: 15px;
+  }
+
+  .index-patterns .btn {
+    height: 27px;
+    border-radius: 999px;
+  }
+
+  .index-result {
+    max-height: 380px;
+  }
 </style>

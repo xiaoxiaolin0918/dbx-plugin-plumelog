@@ -167,17 +167,21 @@
         <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
           <defs>
             <linearGradient id="pl-app-logo" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#4f46e5"></stop>
-              <stop offset="1" stop-color="#9333ea"></stop>
+              <stop stop-color="#0f172a"></stop>
+              <stop offset="0.55" stop-color="#1d4ed8"></stop>
+              <stop offset="1" stop-color="#0ea5e9"></stop>
             </linearGradient>
           </defs>
           <rect width="64" height="64" rx="15" fill="url(#pl-app-logo)"></rect>
           <path d="M15 19h25M15 28h17M15 37h21M15 46h11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".95"></path>
           <circle cx="43" cy="41" r="9" fill="#fff" opacity=".96"></circle>
-          <circle cx="43" cy="41" r="5.2" fill="none" stroke="#6d28d9" stroke-width="3"></circle>
+          <circle cx="43" cy="41" r="5.2" fill="none" stroke="#1d4ed8" stroke-width="3"></circle>
           <path d="m46.8 44.8 6.2 6.2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"></path>
         </svg>
-        <span class="brand-name">{text.appName}</span>
+        <span class="brand-copy">
+          <span class="brand-name">{text.appName}</span>
+          <span class="brand-tagline">{text.brandTagline}</span>
+        </span>
       </div>
 
       {#if connectionId}
@@ -327,39 +331,77 @@
     flex-direction: column;
     height: 100%;
     min-height: 0;
-    background: var(--pl-bg);
+    background: transparent;
     color: var(--pl-fg);
   }
 
   .app-header {
+    position: relative;
+    z-index: 20;
     display: flex;
     align-items: center;
-    gap: 14px;
-    height: 46px;
-    padding: 0 12px;
-    border-bottom: 1px solid var(--pl-border);
-    background: color-mix(in srgb, var(--pl-card) 88%, var(--pl-bg));
+    gap: 16px;
+    height: 56px;
+    padding: 0 16px;
+    border-bottom: 1px solid color-mix(in srgb, var(--pl-border) 85%, var(--pl-fg) 8%);
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--pl-card) 90%, transparent), color-mix(in srgb, var(--pl-card) 72%, transparent));
+    backdrop-filter: blur(14px);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--pl-bg) 70%, transparent) inset,
+      0 8px 24px color-mix(in srgb, var(--pl-fg) 4%, transparent);
     flex: none;
+  }
+
+  .app-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pl-primary) 38%, transparent) 18%, transparent 62%);
+    pointer-events: none;
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex: none;
   }
 
   .brand-logo {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
     display: block;
+    box-shadow:
+      0 4px 12px color-mix(in srgb, var(--pl-primary) 26%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--pl-fg) 8%, transparent);
+  }
+
+  .brand-copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+    gap: 3px;
   }
 
   .brand-name {
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-tagline {
+    color: var(--pl-muted-fg);
+    font-family: var(--pl-mono);
+    font-size: 8.5px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.85;
   }
 
   .tabs {
@@ -367,6 +409,10 @@
     align-items: center;
     gap: 2px;
     min-width: 0;
+    padding: 3px;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 78%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--pl-muted) 42%, transparent);
     overflow-x: auto;
   }
 
@@ -374,62 +420,80 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 30px;
-    padding: 0 10px;
+    height: 29px;
+    padding: 0 12px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 7px;
     background: transparent;
     color: var(--pl-muted-fg);
     font-size: 12.5px;
-    font-weight: 500;
+    font-weight: 550;
     white-space: nowrap;
-    transition: background 0.14s ease, color 0.14s ease;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
   }
 
   .tab:hover {
-    background: var(--pl-accent);
     color: var(--pl-fg);
+    background: color-mix(in srgb, var(--pl-card) 55%, transparent);
   }
 
   .tab.active {
-    background: color-mix(in srgb, var(--pl-primary) 11%, transparent);
     color: var(--pl-primary);
-    font-weight: 600;
+    background: var(--pl-card);
+    font-weight: 650;
+    box-shadow:
+      0 1px 1px rgba(9, 9, 11, 0.06),
+      0 0 0 1px color-mix(in srgb, var(--pl-border) 70%, transparent);
   }
 
   .header-right {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     margin-left: auto;
     flex: none;
   }
 
   .read-only {
+    height: 24px;
     color: var(--pl-warning);
-    background: color-mix(in srgb, var(--pl-warning) 15%, transparent);
+    background: color-mix(in srgb, var(--pl-warning) 12%, var(--pl-bg));
+    border-color: color-mix(in srgb, var(--pl-warning) 28%, transparent);
   }
 
   .status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 26px;
+    gap: 7px;
+    height: 30px;
     max-width: 190px;
-    padding: 0 9px;
-    border: 1px solid var(--pl-border);
+    padding: 0 11px;
+    border: 1px solid color-mix(in srgb, var(--pl-border) 84%, var(--pl-fg) 7%);
     border-radius: 999px;
-    background: var(--pl-bg);
+    background: color-mix(in srgb, var(--pl-card) 90%, var(--pl-bg));
     color: var(--pl-muted-fg);
-    font-size: 11.5px;
+    font-family: var(--pl-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.015em;
+    box-shadow: var(--pl-shadow-xs);
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
   }
 
   .status-pill:hover {
-    background: var(--pl-accent);
+    border-color: color-mix(in srgb, var(--pl-success) 35%, var(--pl-border));
+    background: var(--pl-card);
+    color: var(--pl-fg);
   }
 
   .status-pill.error {
-    border-color: color-mix(in srgb, var(--pl-destructive) 30%, var(--pl-border));
+    border-color: color-mix(in srgb, var(--pl-destructive) 32%, var(--pl-border));
     color: var(--pl-destructive);
   }
 
@@ -442,7 +506,9 @@
   }
 
   .status-dot.on {
+    color: var(--pl-success);
     background: var(--pl-success);
+    animation: pl-pulse 2.4s ease-in-out infinite;
   }
 
   .status-label {
@@ -478,47 +544,53 @@
 
   .toast {
     position: fixed;
-    right: 16px;
-    bottom: 16px;
+    right: 18px;
+    bottom: 18px;
     z-index: 70;
     display: flex;
     align-items: center;
-    gap: 8px;
-    max-width: min(420px, calc(100vw - 32px));
-    padding: 9px 12px;
-    border: 1px solid var(--pl-border);
-    border-radius: 8px;
-    background: var(--pl-card);
-    color: var(--pl-fg);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    gap: 9px;
+    max-width: min(430px, calc(100vw - 36px));
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--pl-fg) 18%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--pl-fg) 93%, var(--pl-bg));
+    color: var(--pl-bg);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
     font-size: 12.5px;
-  }
-
-  .toast-success {
-    border-color: color-mix(in srgb, var(--pl-success) 35%, var(--pl-border));
+    font-weight: 500;
+    animation: pl-fade-up 0.18s ease-out both;
   }
 
   .toast-success :global(svg) {
     color: var(--pl-success);
   }
 
-  .toast-error {
-    border-color: color-mix(in srgb, var(--pl-destructive) 35%, var(--pl-border));
+  .toast-success {
+    border-color: color-mix(in srgb, var(--pl-success) 45%, transparent);
+  }
+
+  .toast-error :global(svg) {
     color: var(--pl-destructive);
   }
 
+  .toast-error {
+    border-color: color-mix(in srgb, var(--pl-destructive) 45%, transparent);
+  }
+
   @media (max-width: 760px) {
-    .brand-name {
+    .brand-copy {
       display: none;
     }
 
     .app-header {
       gap: 8px;
       padding: 0 8px;
+      height: 52px;
     }
 
     .tab {
-      padding: 0 8px;
+      padding: 0 9px;
     }
   }
 </style>
