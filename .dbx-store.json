@@ -3,12 +3,12 @@
   "description": "Browse and search PlumeLog distributed logs in DBX: connection provider plus log search, trace lookup, applications and extend fields, alert rules and monitor messages, server status and index diagnostics, and MCP/AI tools (read-only queries plus opt-in write tools for alert rules and extend fields).",
   "icon": "assets/plugin.svg",
   "license": "Apache-2.0",
-  "releaseNotes": "修复评审问题：MCP 显式指定未打开 connectionId 不再回落到其他已打开连接；save_alarm_rule 传入不存在的 id 会报错而不是静默新建；补全遗漏的中文参数说明；明确 range 与 fromMs/toMs 的优先级；状态输出不暴露登录用户名；增强 HTML 根路径回退、并发告警写保护和参数校验。",
+  "releaseNotes": "修复 MCP 调用中 lifecycle 的 read_only 标记与已打开连接不一致时未生效的问题：只读 lifecycle 现在不会复用可写客户端，确保写/删除工具返回 Connection is read-only。",
   "localizations": {
     "zh-CN": {
       "name": "PlumeLog",
       "description": "在 DBX 中接入 PlumeLog 分布式日志：连接表单，以及日志检索、链路追踪、应用与扩展字段、告警规则与监控消息、服务状态与索引诊断；提供只读查询与可选的告警规则/扩展字段写入 MCP 工具。",
-      "releaseNotes": "修复评审问题：MCP 显式指定未打开 connectionId 不再回落到其他已打开连接；save_alarm_rule 传入不存在的 id 会报错而不是静默新建；补全遗漏的中文参数说明；明确 range 与 fromMs/toMs 的优先级；状态输出不暴露登录用户名；增强 HTML 根路径回退、并发告警写保护和参数校验。"
+      "releaseNotes": "修复 MCP 调用中 lifecycle 的 read_only 标记与已打开连接不一致时未生效的问题：只读 lifecycle 现在不会复用可写客户端，确保写/删除工具返回 Connection is read-only。"
     }
   }
 }

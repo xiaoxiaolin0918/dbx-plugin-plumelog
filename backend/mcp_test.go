@@ -645,3 +645,25 @@ func TestMCPDescriptionsAreChinese(t *testing.T) {
 		t.Fatal("manifest has no mcp contribution")
 	}
 }
+
+func TestMCPLifecycleReadOnlyOverridesOpenConnection(t *testing.T) {
+	fake := newFakePlumeServer(t)
+	handler := &plugin{clients: map[string]*plumeClient{}}
+	normal := testLifecyclePayload(fake.server.URL, "admin", "secret", "auto")
+	if _, pluginError := invokeHandler(t, handler, "connection/connect", normal); pluginError != nil {
+		t.Fatalf("connect error: %s", pluginError.Message)
+	}
+	readOnly := testLifecyclePayload(fake.server.URL, "admin", "secret", "auto")
+	readOnly["connection"].(map[string]any)["read_only"] = true
+	payload := mcpCallPayload(t, handler, "delete_alarm_rule", map[string]any{"id": "rule-1"}, readOnly)
+	if payload["isError"] != true {
+		t.Fatalf("lifecycle read_only must override an open writable client: %v", payload)
+	}
+	text := payload["content"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(strings.ToLower(text), "read-only") {
+		t.Fatalf("unexpected error text: %q", text)
+	}
+	if deletes := fake.requestsFor("/deleteWarningRule"); len(deletes) != 0 {
+		t.Fatalf("read-only call must not reach upstream: %v", deletes)
+	}
+}

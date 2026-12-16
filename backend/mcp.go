@@ -269,7 +269,7 @@ func (p *plugin) resolveMCPClient(values map[string]any, arguments map[string]an
 		if connection, ok := lifecycle["connection"].(map[string]any); ok && len(connection) > 0 {
 			connectionID := strings.TrimSpace(stringValue(connection["id"]))
 			if connectionID != "" {
-				if existing := p.connectedClient(connectionID); existing != nil {
+				if existing := p.connectedClient(connectionID); existing != nil && boolValue(connection["read_only"]) == existing.cfg.readOnly {
 					return existing, nil
 				}
 				external, _ := connection["external_config"].(map[string]any)

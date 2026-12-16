@@ -12,7 +12,7 @@ import (
 
 const (
 	pluginID               = "io.github.xiaoxiaolin.plumelog"
-	pluginVersion          = "0.3.2"
+	pluginVersion          = "0.3.3"
 	connectionProviderID   = pluginID + ".connection"
 	connectionDatabaseType = "plumelog"
 )
