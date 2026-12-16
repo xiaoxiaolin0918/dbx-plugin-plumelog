@@ -908,29 +908,30 @@
 
   .log-table {
     width: 100%;
+    min-width: 840px;
     border-collapse: collapse;
     table-layout: fixed;
     font-size: 12.5px;
   }
 
   .log-table col.col-time {
-    width: 166px;
+    width: 190px;
   }
 
   .log-table col.col-level {
-    width: 74px;
+    width: 68px;
   }
 
   .log-table col.col-app {
-    width: 150px;
+    width: 145px;
   }
 
   .log-table col.col-env {
-    width: 84px;
+    width: 76px;
   }
 
   .log-table col.col-server {
-    width: 170px;
+    width: 180px;
   }
 
   .log-table thead th {
@@ -986,6 +987,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Keep td cells as table-cells; display:block on a td breaks column alignment. */
+  .log-table td.ellipsis {
+    display: table-cell;
   }
 
   .server-cell {

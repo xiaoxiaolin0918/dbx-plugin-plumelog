@@ -3,12 +3,12 @@
   "description": "Browse and search PlumeLog distributed logs in DBX: connection provider plus log search, trace lookup, applications and extend fields, alert rules and monitor messages, server status and index diagnostics, and MCP/AI tools (read-only queries plus opt-in write tools for alert rules and extend fields).",
   "icon": "assets/plugin.svg",
   "license": "Apache-2.0",
-  "releaseNotes": "修复 MCP 调用中 lifecycle 的 read_only 标记与已打开连接不一致时未生效的问题：只读 lifecycle 现在不会复用可写客户端，确保写/删除工具返回 Connection is read-only。",
+  "releaseNotes": "修复日志列表样式：纠正 td.ellipsis 的 display 导致应用/环境列错位换行的问题，加宽时间列避免毫秒被截断，并为表格设置最小宽度，详情面板打开时保留内容列可横向滚动。",
   "localizations": {
     "zh-CN": {
       "name": "PlumeLog",
       "description": "在 DBX 中接入 PlumeLog 分布式日志：连接表单，以及日志检索、链路追踪、应用与扩展字段、告警规则与监控消息、服务状态与索引诊断；提供只读查询与可选的告警规则/扩展字段写入 MCP 工具。",
-      "releaseNotes": "修复 MCP 调用中 lifecycle 的 read_only 标记与已打开连接不一致时未生效的问题：只读 lifecycle 现在不会复用可写客户端，确保写/删除工具返回 Connection is read-only。"
+      "releaseNotes": "修复日志列表样式：纠正 td.ellipsis 的 display 导致应用/环境列错位换行的问题，加宽时间列避免毫秒被截断，并为表格设置最小宽度，详情面板打开时保留内容列可横向滚动。"
     }
   }
 }
