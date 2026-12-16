@@ -1,0 +1,14 @@
+{
+  "name": "PlumeLog",
+  "description": "Browse and search PlumeLog distributed logs in DBX: connection provider plus log search, trace lookup, applications and extend fields, alert rules and monitor messages, server status and index diagnostics, and MCP/AI tools (read-only queries plus opt-in write tools for alert rules and extend fields).",
+  "icon": "assets/plugin.svg",
+  "license": "Apache-2.0",
+  "releaseNotes": "Complete the MCP surface: add save_alarm_rule, set_alarm_rule_status, delete_alarm_rule, add_extend_field and delete_extend_field. Read-only query tools keep readOnlyHint=true; write/full tools require the host approval/permission flow and refuse read-only connections.",
+  "localizations": {
+    "zh-CN": {
+      "name": "PlumeLog",
+      "description": "在 DBX 中接入 PlumeLog 分布式日志：连接表单，以及日志检索、链路追踪、应用与扩展字段、告警规则与监控消息、服务状态与索引诊断；提供只读查询与可选的告警规则/扩展字段写入 MCP 工具。",
+      "releaseNotes": "补全 MCP 能力：新增告警规则保存/启停/删除、扩展字段添加/删除工具；只读查询工具保持 readOnlyHint=true，写/删除工具需宿主授权确认，并拒绝只读连接。"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "dbx-plugin-plumelog-ui",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-ui.mjs",
+    "build:watch": "node scripts/build-ui.mjs --watch",
+    "test": "node --test src/lib/*.test.js"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "svelte": "^5.46.4",
+    "vite": "^8.2.1"
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "$schema": "https://raw.githubusercontent.com/t8y2/dbx/main/plugins/manifest.schema.json",
+  "manifest_version": 1,
+  "id": "io.github.xiaoxiaolin.plumelog",
+  "name": "PlumeLog",
+  "version": "0.3.0",
+  "publisher": "xiaoxiaolin",
+  "description": "Browse and search PlumeLog distributed logs in DBX: connection provider plus log search, trace lookup, applications and extend fields, alert rules and monitor messages, server status and index diagnostics, and MCP/AI tools (read-only queries plus opt-in write tools for alert rules and extend fields).",
+  "source": "https://github.com/xiaoxiaolin0918/dbx-plugin-plumelog",
+  "homepage": "https://github.com/xiaoxiaolin0918/dbx-plugin-plumelog",
+  "icon": "assets/plugin.svg",
+  "permissions": [
+    "host.storage"
+  ],
+  "engines": {
+    "dbx": ">=0.5.68",
+    "host_api": "1"
+  },
+  "entrypoints": {
+    "backend": {
+      "executable": "bin/dbx-plugin-plumelog"
+    },
+    "ui": {
+      "root": "ui",
+      "entry": "ui/index.html"
+    }
+  },
+  "contributions": [
+    {
+      "type": "connection-provider",
+      "id": "io.github.xiaoxiaolin.plumelog.connection",
+      "label": "PlumeLog connection",
+      "icon": "assets/plugin.svg",
+      "database_type": "plumelog",
+      "description": "Connect to a PlumeLog server over its web API using a session cookie.",
+      "workbench": "io.github.xiaoxiaolin.plumelog.workbench",
+      "capabilities": [
+        "test",
+        "connect",
+        "disconnect"
+      ],
+      "fields": [
+        {
+          "key": "display_name",
+          "label": "Connection name",
+          "type": "text",
+          "default": "PlumeLog",
+          "binding": "name",
+          "required": true
+        },
+        {
+          "key": "base_url",
+          "label": "Server URL",
+          "type": "text",
+          "default": "http://127.0.0.1:8891",
+          "binding": "config",
+          "required": true,
+          "placeholder": "http://127.0.0.1:8891",
+          "description": "PlumeLog server address with http:// or https://, for example http://127.0.0.1:8891. A trailing /plumelog path is detected automatically."
+        },
+        {
+          "key": "path_prefix",
+          "label": "Path prefix",
+          "type": "select",
+          "default": "auto",
+          "binding": "config",
+          "required": true,
+          "description": "PlumeLog routes exist at both / and /plumelog. Automatic probes the root first and falls back to /plumelog when needed.",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Automatic"
+            },
+            {
+              "value": "root",
+              "label": "Root (/)"
+            },
+            {
+              "value": "plumelog",
+              "label": "/plumelog"
+            }
+          ]
+        },
+        {
+          "key": "login_username",
+          "label": "Username",
+          "type": "text",
+          "binding": "username",
+          "default": "",
+          "required": false,
+          "placeholder": "admin",
+          "description": "Leave empty when the server has login disabled. Used with POST /login to obtain a session cookie."
+        },
+        {
+          "key": "login_password",
+          "label": "Password",
+          "type": "password",
+          "binding": "secret",
+          "default": "",
+          "required": false,
+          "description": "Stored as a plugin secret outside connection config JSON. Leave empty when the server has login disabled."
+        },
+        {
+          "key": "connect_timeout_secs",
+          "label": "Connection timeout (seconds)",
+          "type": "number",
+          "binding": "config",
+          "default": 15,
+          "required": false,
+          "description": "Timeout for connection tests and login handshakes, 1-120 seconds. Query requests use a separate bounded timeout."
+        }
+      ]
+    },
+    {
+      "type": "workbench",
+      "id": "io.github.xiaoxiaolin.plumelog.workbench",
+      "label": "PlumeLog",
+      "description": "Search logs, inspect traces, manage applications and alert rules, and check PlumeLog server status.",
+      "icon": "assets/plugin.svg"
+    },
+    {
+      "type": "mcp",
+      "id": "io.github.xiaoxiaolin.plumelog.mcp",
+      "description": "PlumeLog MCP tools: log/trace search, applications and extend fields, alert rules and monitor messages, server status and index info, plus write tools for alert rules and extend fields.",
+      "ai_tools": true,
+      "external_tools": true,
+      "toolsets": [
+        {
+          "id": "logs",
+          "title": "Logs",
+          "description": "Search PlumeLog run logs."
+        },
+        {
+          "id": "trace",
+          "title": "Traces",
+          "description": "Load distributed traces by trace id."
+        },
+        {
+          "id": "apps",
+          "title": "Applications",
+          "description": "List applications and manage extend fields."
+        },
+        {
+          "id": "alarms",
+          "title": "Alerts",
+          "description": "Inspect and manage alert rules and monitor messages."
+        },
+        {
+          "id": "system",
+          "title": "System",
+          "description": "Read server status and index information."
+        }
+      ],
+      "tools": {
+        "search_logs": {
+          "toolset": "logs",
+          "access": "read"
+        },
+        "get_trace": {
+          "toolset": "trace",
+          "access": "read"
+        },
+        "list_apps": {
+          "toolset": "apps",
+          "access": "read"
+        },
+        "list_extend_fields": {
+          "toolset": "apps",
+          "access": "read"
+        },
+        "list_alarm_rules": {
+          "toolset": "alarms",
+          "access": "read"
+        },
+        "search_alarm_messages": {
+          "toolset": "alarms",
+          "access": "read"
+        },
+        "get_status": {
+          "toolset": "system",
+          "access": "read"
+        },
+        "get_index_info": {
+          "toolset": "system",
+          "access": "read"
+        },
+        "save_alarm_rule": {
+          "toolset": "alarms",
+          "access": "write"
+        },
+        "set_alarm_rule_status": {
+          "toolset": "alarms",
+          "access": "write"
+        },
+        "delete_alarm_rule": {
+          "toolset": "alarms",
+          "access": "full"
+        },
+        "add_extend_field": {
+          "toolset": "apps",
+          "access": "write"
+        },
+        "delete_extend_field": {
+          "toolset": "apps",
+          "access": "full"
+        }
+      }
+    }
+  ],
+  "localizations": {
+    "zh-CN": {
+      "name": "PlumeLog",
+      "description": "在 DBX 中接入 PlumeLog 分布式日志：连接表单，以及日志检索、链路追踪、应用与扩展字段、告警规则与监控消息、服务状态与索引诊断；提供只读查询与可选的告警规则/扩展字段写入 MCP 工具。",
+      "contributions": {
+        "io.github.xiaoxiaolin.plumelog.connection": {
+          "label": "PlumeLog 连接",
+          "description": "通过 PlumeLog Web API 和 Session Cookie 连接 PlumeLog 服务。",
+          "fields": {
+            "display_name": {
+              "label": "连接名称"
+            },
+            "base_url": {
+              "label": "服务地址",
+              "placeholder": "http://127.0.0.1:8891",
+              "description": "PlumeLog 服务地址，包含 http:// 或 https://，例如 http://127.0.0.1:8891。粘贴末尾带 /plumelog 的地址会自动识别前缀。"
+            },
+            "path_prefix": {
+              "label": "路径前缀",
+              "description": "PlumeLog 同时在根路径和 /plumelog 下注册接口。自动模式会先尝试根路径，404 时回退到 /plumelog。",
+              "options": {
+                "auto": "自动",
+                "root": "根路径（/）",
+                "plumelog": "/plumelog"
+              }
+            },
+            "login_username": {
+              "label": "登录用户名",
+              "placeholder": "admin",
+              "description": "服务端未开启登录校验时可留空。登录通过 POST /login 获取 Session Cookie。"
+            },
+            "login_password": {
+              "label": "登录密码",
+              "description": "以插件密钥形式保存，不写入连接配置 JSON。服务端未开启登录校验时可留空。"
+            },
+            "connect_timeout_secs": {
+              "label": "连接超时（秒）",
+              "description": "连接测试与登录握手的超时时间，范围 1-120 秒；查询请求使用独立的有界超时。"
+            }
+          }
+        },
+        "io.github.xiaoxiaolin.plumelog.workbench": {
+          "label": "PlumeLog",
+          "description": "日志检索、链路追踪、应用与告警管理、服务状态与索引诊断。"
+        },
+        "io.github.xiaoxiaolin.plumelog.mcp": {
+          "description": "PlumeLog MCP 工具：日志与链路查询、应用与扩展字段、告警规则与监控消息、服务状态与索引信息，以及告警规则与扩展字段写操作。"
+        }
+      }
+    }
+  }
+}

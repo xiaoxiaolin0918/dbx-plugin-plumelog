@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PlumeLog">
+  <defs>
+    <linearGradient id="plumelog-g" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4f46e5"/>
+      <stop offset="1" stop-color="#9333ea"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#plumelog-g)"/>
+  <path d="M15 19h25M15 28h17M15 37h21M15 46h11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".95"/>
+  <circle cx="43" cy="41" r="9" fill="#fff" opacity=".96"/>
+  <circle cx="43" cy="41" r="5.2" fill="none" stroke="#6d28d9" stroke-width="3"/>
+  <path d="m46.8 44.8 6.2 6.2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</svg>
