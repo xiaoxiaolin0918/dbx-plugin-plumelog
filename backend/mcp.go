@@ -44,7 +44,7 @@ func mcpAnnotations() map[string]any {
 func mcpConnectionProperty() map[string]any {
 	return map[string]any{
 		"type":        "string",
-		"description": "DBX PlumeLog plugin connection id. The host binds and fills this automatically; omit it.",
+		"description": "DBX PlumeLog 插件连接 ID。由宿主自动绑定并填写，调用时无需提供。",
 	}
 }
 
@@ -62,88 +62,88 @@ func mcpToolDefinitions() []any {
 	return []any{
 		map[string]any{
 			"name":        "search_logs",
-			"description": "Search PlumeLog run logs. Filters become match_phrase clauses; content is an Elasticsearch query_string with AND as the default operator. Returns matching log entries with timestamps, app/env, level, server, class, traceId and content. Use range (default 1h) or explicit fromMs/toMs unix-millisecond timestamps.",
+			"description": "查询 PlumeLog 运行日志。应用/环境/级别/Trace ID/类名/服务器/扩展字段条件转为 match_phrase；正文为 Elasticsearch query_string，默认使用 AND 组合。返回匹配日志的时间、应用/环境、级别、服务器、类名、Trace ID 和内容。时间范围使用 range（默认 1h）或 fromMs/toMs（Unix 毫秒时间戳）。",
 			"annotations": annotation,
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
 					"connectionId": mcpConnectionProperty(),
-					"app":          map[string]any{"type": "string", "description": "Application name (comma-separated names are joined with spaces)."},
-					"env":          map[string]any{"type": "string", "description": "Environment such as prod or test."},
-					"level":        map[string]any{"type": "string", "enum": []any{"TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"}, "description": "Log level."},
-					"content":      map[string]any{"type": "string", "description": "Full-text query on log content. Supports Lucene syntax such as AND/OR and field:value; bare words are combined with AND."},
-					"traceId":      map[string]any{"type": "string", "description": "Match an exact trace id in run logs."},
-					"className":    map[string]any{"type": "string", "description": "Match the Java class name (full or partial phrase)."},
-					"serverName":   map[string]any{"type": "string", "description": "Match the server IP or host name."},
-					"excludeApp":   map[string]any{"type": "boolean", "description": "When true, exclude the comma-separated app names instead of matching them."},
+					"app":          map[string]any{"type": "string", "description": "应用名（多个以逗号分隔时按空格拼接匹配）。"},
+					"env":          map[string]any{"type": "string", "description": "环境名，例如 prod 或 test。"},
+					"level":        map[string]any{"type": "string", "enum": []any{"TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"}, "description": "日志级别。"},
+					"content":      map[string]any{"type": "string", "description": "日志正文全文查询，支持 Lucene 语法（AND/OR、field:value 等）；未加引号的词默认按 AND 组合。"},
+					"traceId":      map[string]any{"type": "string", "description": "在运行日志中精确匹配 Trace ID。"},
+					"className":    map[string]any{"type": "string", "description": "匹配 Java 类名（完整或部分短语）。"},
+					"serverName":   map[string]any{"type": "string", "description": "匹配服务器 IP 或主机名。"},
+					"excludeApp":   map[string]any{"type": "boolean", "description": "为 true 时排除以逗号分隔的应用名，而不是匹配它们。"},
 					"extend": map[string]any{
 						"type":        "array",
-						"description": "Optional MDC/extend-field filters, each matched with match_phrase.",
+						"description": "可选的 MDC/扩展字段过滤条件，每个条件使用 match_phrase 匹配。",
 						"items": map[string]any{
 							"type": "object",
 							"properties": map[string]any{
-								"field": map[string]any{"type": "string", "description": "Extend field key."},
-								"value": map[string]any{"type": "string", "description": "Extend field value."},
+								"field": map[string]any{"type": "string", "description": "扩展字段键。"},
+								"value": map[string]any{"type": "string", "description": "扩展字段值。"},
 							},
 							"required": []any{"field", "value"},
 						},
 					},
-					"index":  map[string]any{"type": "string", "description": "Optional explicit index name or pattern; switches to /query. Default queries daily run-log indices for the time window."},
-					"range":  mcpRangeProperty("1h", "Relative time window ending now. Ignored when fromMs/toMs are provided."),
-					"fromMs": map[string]any{"type": "integer", "description": "Start of the time window as unix milliseconds."},
-					"toMs":   map[string]any{"type": "integer", "description": "End of the time window as unix milliseconds (clamped to now)."},
-					"order":  map[string]any{"type": "string", "enum": []any{"desc", "asc"}, "default": "desc", "description": "Sort by dtTime: newest first (desc) or oldest first (asc)."},
-					"size":   map[string]any{"type": "integer", "minimum": 1, "maximum": 100, "default": 20, "description": "Maximum log entries to return (1-100)."},
-					"offset": map[string]any{"type": "integer", "minimum": 0, "maximum": 9900, "default": 0, "description": "Result offset for pagination."},
+					"index":  map[string]any{"type": "string", "description": "可选，显式指定索引名或通配模式，将改用 /query 接口；默认按时间范围查询每日运行日志索引。"},
+					"range":  mcpRangeProperty("1h", "相对当前时间的窗口，忽略 fromMs/toMs 传入的时间。"),
+					"fromMs": map[string]any{"type": "integer", "description": "时间窗口开始时间（Unix 毫秒时间戳）。"},
+					"toMs":   map[string]any{"type": "integer", "description": "时间窗口结束时间（Unix 毫秒时间戳，超过当前时间会被截断到当前时间）。"},
+					"order":  map[string]any{"type": "string", "enum": []any{"desc", "asc"}, "default": "desc", "description": "按 dtTime 排序：desc 最新优先，asc 最早优先。"},
+					"size":   map[string]any{"type": "integer", "minimum": 1, "maximum": 100, "default": 20, "description": "最多返回的日志条数（1-100）。"},
+					"offset": map[string]any{"type": "integer", "minimum": 0, "maximum": 9900, "default": 0, "description": "分页偏移量。"},
 				},
 			},
 		},
 		map[string]any{
 			"name":        "get_trace",
-			"description": "Load one distributed trace from PlumeLog trace indices (clientQuery with trace=true), ordered by dtTime and seq. Returns each trace event with app/env, level, server, class, seq and content. If the trace index has no entries, suggests searching run logs by traceId.",
+			"description": "按 Trace ID 从 PlumeLog 链路索引加载分布式链路（clientQuery 且 trace=true），按 dtTime 和 seq 排序。返回每条链路事件的应用/环境、级别、服务器、类名、序号和内容；如果链路索引无数据，会提示改用运行日志搜索。",
 			"annotations": annotation,
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
 					"connectionId": mcpConnectionProperty(),
-					"traceId":      map[string]any{"type": "string", "description": "Trace id to load."},
-					"app":          map[string]any{"type": "string", "description": "Optional application name filter."},
-					"range":        mcpRangeProperty("7d", "Relative time window ending now; trace lookups default to 7 days. Ignored when fromMs/toMs are provided."),
-					"fromMs":       map[string]any{"type": "integer", "description": "Start of the time window as unix milliseconds."},
-					"toMs":         map[string]any{"type": "integer", "description": "End of the time window as unix milliseconds (clamped to now)."},
-					"size":         map[string]any{"type": "integer", "minimum": 1, "maximum": 200, "default": 100, "description": "Maximum trace entries to return (1-200)."},
+					"traceId":      map[string]any{"type": "string", "description": "要查询的 Trace ID。"},
+					"app":          map[string]any{"type": "string", "description": "可选，应用名过滤。"},
+					"range":        mcpRangeProperty("7d", "相对当前时间的窗口，链路查询默认 7 天；忽略 fromMs/toMs 传入的时间。"),
+					"fromMs":       map[string]any{"type": "integer", "description": "时间窗口开始时间（Unix 毫秒时间戳）。"},
+					"toMs":         map[string]any{"type": "integer", "description": "时间窗口结束时间（Unix 毫秒时间戳，超过当前时间会被截断到当前时间）。"},
+					"size":         map[string]any{"type": "integer", "minimum": 1, "maximum": 200, "default": 100, "description": "最多返回的链路记录条数（1-200）。"},
 				},
 				"required": []any{"traceId"},
 			},
 		},
 		map[string]any{
 			"name":        "list_apps",
-			"description": "List PlumeLog applications and their environments. source=cache reads the server's AppNameCache; source=es aggregates appNameWithEnv from Elasticsearch.",
+			"description": "列出 PlumeLog 应用及其环境。source=cache 读取服务端 AppNameCache；source=es 从 Elasticsearch 按 appNameWithEnv 聚合。",
 			"annotations": annotation,
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
 					"connectionId": mcpConnectionProperty(),
-					"source":       map[string]any{"type": "string", "enum": []any{"cache", "es"}, "default": "cache", "description": "Application list source: server cache (default) or Elasticsearch aggregation."},
+					"source":       map[string]any{"type": "string", "enum": []any{"cache", "es"}, "default": "cache", "description": "应用列表来源：cache 服务端缓存（默认）或 es Elasticsearch 聚合。"},
 				},
 			},
 		},
 		map[string]any{
 			"name":        "list_extend_fields",
-			"description": "List configured extend fields (MDC keys) for one PlumeLog application. These keys can be passed to search_logs as extend filters.",
+			"description": "列出指定 PlumeLog 应用配置的扩展字段（MDC 键）。这些字段可作为 search_logs 的 extend 过滤条件。",
 			"annotations": annotation,
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
 					"connectionId": mcpConnectionProperty(),
-					"appName":      map[string]any{"type": "string", "description": "Application name."},
+					"appName":      map[string]any{"type": "string", "description": "应用名。"},
 				},
 				"required": []any{"appName"},
 			},
 		},
 		map[string]any{
 			"name":        "list_alarm_rules",
-			"description": "List PlumeLog alert rules with rule id, application, environment, class, error threshold, time window, enabled status and notification type.",
+			"description": "列出 PlumeLog 告警规则，包括规则 ID、应用、环境、类名、错误阈值、时间参数、启用状态和通知方式。",
 			"annotations": annotation,
 			"inputSchema": map[string]any{
 				"type": "object",
@@ -154,23 +154,23 @@ func mcpToolDefinitions() []any {
 		},
 		map[string]any{
 			"name":        "search_alarm_messages",
-			"description": "Search PlumeLog monitor/alert messages from the plumelog_monitor_message_key index.",
+			"description": "查询 plumelog_monitor_message_key 索引中的 PlumeLog 监控/告警消息。",
 			"annotations": annotation,
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
 					"connectionId": mcpConnectionProperty(),
-					"range":        mcpRangeProperty("24h", "Relative time window ending now."),
-					"fromMs":       map[string]any{"type": "integer", "description": "Start of the time window as unix milliseconds."},
-					"toMs":         map[string]any{"type": "integer", "description": "End of the time window as unix milliseconds (clamped to now)."},
-					"size":         map[string]any{"type": "integer", "minimum": 1, "maximum": 100, "default": 20, "description": "Maximum messages to return (1-100)."},
-					"offset":       map[string]any{"type": "integer", "minimum": 0, "maximum": 9900, "default": 0, "description": "Result offset for pagination."},
+					"range":        mcpRangeProperty("24h", "相对当前时间的窗口。"),
+					"fromMs":       map[string]any{"type": "integer", "description": "时间窗口开始时间（Unix 毫秒时间戳）。"},
+					"toMs":         map[string]any{"type": "integer", "description": "时间窗口结束时间（Unix 毫秒时间戳，超过当前时间会被截断到当前时间）。"},
+					"size":         map[string]any{"type": "integer", "minimum": 1, "maximum": 100, "default": 20, "description": "最多返回的消息条数（1-100）。"},
+					"offset":       map[string]any{"type": "integer", "minimum": 0, "maximum": 9900, "default": 0, "description": "分页偏移量。"},
 				},
 			},
 		},
 		map[string]any{
 			"name":        "get_status",
-			"description": "Read PlumeLog server status: run model (for example redis), Redis run/trace queue depth, configured server URL, resolved path prefix and read-only flag.",
+			"description": "读取 PlumeLog 服务状态：运行模式（如 redis）、Redis 运行/链路队列深度、配置的服务地址、解析出的路径前缀和只读标记。",
 			"annotations": annotation,
 			"inputSchema": map[string]any{
 				"type": "object",
@@ -181,13 +181,13 @@ func mcpToolDefinitions() []any {
 		},
 		map[string]any{
 			"name":        "get_index_info",
-			"description": "Read Elasticsearch index information from PlumeLog's getServerInfo endpoint for an index name or wildcard pattern such as plume_log_run_* or plume_log_trace_*.",
+			"description": "调用 PlumeLog 的 getServerInfo 接口读取 Elasticsearch 索引信息，支持索引名或通配模式（如 plume_log_run_*、plume_log_trace_*）。",
 			"annotations": annotation,
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
 					"connectionId": mcpConnectionProperty(),
-					"index":        map[string]any{"type": "string", "description": "Index name or wildcard pattern."},
+					"index":        map[string]any{"type": "string", "description": "索引名或通配模式。"},
 				},
 				"required": []any{"index"},
 			},

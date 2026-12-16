@@ -3,7 +3,7 @@
   "manifest_version": 1,
   "id": "io.github.xiaoxiaolin.plumelog",
   "name": "PlumeLog",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "xiaoxiaolin",
   "description": "Browse and search PlumeLog distributed logs in DBX: connection provider plus log search, trace lookup, applications and extend fields, alert rules and monitor messages, server status and index diagnostics, and MCP/AI tools (read-only queries plus opt-in write tools for alert rules and extend fields).",
   "source": "https://github.com/xiaoxiaolin0918/dbx-plugin-plumelog",
@@ -121,34 +121,34 @@
     {
       "type": "mcp",
       "id": "io.github.xiaoxiaolin.plumelog.mcp",
-      "description": "PlumeLog MCP tools: log/trace search, applications and extend fields, alert rules and monitor messages, server status and index info, plus write tools for alert rules and extend fields.",
+      "description": "PlumeLog MCP 工具：日志与链路查询、应用与扩展字段、告警规则与监控消息、服务状态与索引信息，以及告警规则与扩展字段写操作。",
       "ai_tools": true,
       "external_tools": true,
       "toolsets": [
         {
           "id": "logs",
-          "title": "Logs",
-          "description": "Search PlumeLog run logs."
+          "title": "日志",
+          "description": "查询 PlumeLog 运行日志。"
         },
         {
           "id": "trace",
-          "title": "Traces",
-          "description": "Load distributed traces by trace id."
+          "title": "链路",
+          "description": "按 Trace ID 加载分布式链路。"
         },
         {
           "id": "apps",
-          "title": "Applications",
-          "description": "List applications and manage extend fields."
+          "title": "应用",
+          "description": "列出应用并管理扩展字段。"
         },
         {
           "id": "alarms",
-          "title": "Alerts",
-          "description": "Inspect and manage alert rules and monitor messages."
+          "title": "告警",
+          "description": "查看和管理告警规则与监控消息。"
         },
         {
           "id": "system",
-          "title": "System",
-          "description": "Read server status and index information."
+          "title": "系统",
+          "description": "读取服务状态与索引信息。"
         }
       ],
       "tools": {
