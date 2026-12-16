@@ -61,6 +61,12 @@
     if (connectionId) void queryIndex();
   }
 
+  function indexResultText(result) {
+    if (!result) return "";
+    const value = result.format === "json" ? JSON.stringify(result.data, null, 2) : result.text || "";
+    return value.length > 200000 ? `${value.slice(0, 200000)}\n…` : value;
+  }
+
   async function copyIndexText() {
     if (!indexResult) return;
     const value =
@@ -234,7 +240,7 @@
               {text.copy}
             </button>
           </div>
-          <pre class="code-block index-result">{indexResult.format === "json" ? JSON.stringify(indexResult.data, null, 2) : indexResult.text}</pre>
+          <pre class="code-block index-result">{indexResultText(indexResult)}</pre>
         {/if}
       {/if}
     </section>

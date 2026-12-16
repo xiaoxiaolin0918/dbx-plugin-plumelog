@@ -49,6 +49,7 @@ type plumeClient struct {
 	http    *http.Client
 	jar     http.CookieJar
 	loginMu sync.Mutex
+	alarmMu sync.Mutex
 
 	prefixMu       sync.RWMutex
 	resolvedPrefix string
@@ -279,15 +280,21 @@ func (c *plumeClient) doOnce(ctx context.Context, request plumeRequest) (plumeRe
 			return plumeResponse{}, fmt.Errorf("PlumeLog response is too large")
 		}
 		last = plumeResponse{statusCode: httpResponse.StatusCode, body: body, path: request.path}
-		if httpResponse.StatusCode == http.StatusNotFound && index < len(candidates)-1 {
+		htmlResponse := httpResponse.StatusCode == http.StatusOK && looksLikeHTML(body)
+		if (httpResponse.StatusCode == http.StatusNotFound || htmlResponse) && index < len(candidates)-1 {
 			continue
 		}
-		if httpResponse.StatusCode != http.StatusNotFound {
+		if httpResponse.StatusCode != http.StatusNotFound && !htmlResponse {
 			c.rememberPrefix(prefix)
 		}
 		return last, nil
 	}
 	return last, nil
+}
+
+func looksLikeHTML(body []byte) bool {
+	trimmed := bytes.TrimSpace(body)
+	return len(trimmed) > 0 && trimmed[0] == '<'
 }
 
 func sanitizeNetworkError(err error) string {

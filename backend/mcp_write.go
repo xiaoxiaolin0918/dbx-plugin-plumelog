@@ -18,7 +18,7 @@ func mcpWriteToolDefinitions() []any {
 	return []any{
 		map[string]any{
 			"name":        "save_alarm_rule",
-			"description": "新建或更新 PlumeLog 告警规则。省略 id 创建新规则（必须提供 appName，ID 自动生成）；传入已有 id 时按提供字段合并更新（未提供字段保持原值）。需要非只读连接。hookServe：1 钉钉、2 企业微信、3 飞书；status：0 停用、1 启用；webhookUrl 必须是 http(s) 地址。",
+			"description": "新建或更新 PlumeLog 告警规则。省略 id 创建新规则（必须提供 appName，ID 自动生成）；传入已有 id 时按提供字段合并更新（未提供字段保持原值；id 不存在会报错，不会新建）。需要非只读连接。hookServe：1 钉钉、2 企业微信、3 飞书；status：0 停用、1 启用；webhookUrl 必须是 http(s) 地址。",
 			"annotations": mcpWriteAnnotations(false, false),
 			"inputSchema": map[string]any{
 				"type": "object",
@@ -26,13 +26,13 @@ func mcpWriteToolDefinitions() []any {
 					"connectionId": mcpConnectionProperty(),
 					"id":           map[string]any{"type": "string", "description": "要更新的已有规则 ID；省略则创建新规则。"},
 					"appName":      map[string]any{"type": "string", "description": "应用名（创建时必填）。"},
-					"env":          map[string]any{"type": "string", "description": "Environment such as prod or test."},
+					"env":          map[string]any{"type": "string", "description": "环境名，例如 prod 或 test。"},
 					"appCategory":  map[string]any{"type": "string", "description": "可选，应用分类。"},
 					"className":    map[string]any{"type": "string", "description": "可选，类名过滤。"},
 					"receiver":     map[string]any{"type": "string", "description": "通知接收人。"},
 					"webhookUrl":   map[string]any{"type": "string", "description": "用于通知的 Webhook 地址（http 或 https）。"},
-					"errorCount":   map[string]any{"type": "integer", "minimum": 0, "description": "错误数阈值。"},
-					"time":         map[string]any{"type": "integer", "minimum": 0, "description": "PlumeLog 规则时间参数。"},
+					"errorCount":   map[string]any{"type": "integer", "minimum": 0, "maximum": 1000000000, "description": "错误数阈值。"},
+					"time":         map[string]any{"type": "integer", "minimum": 0, "maximum": 1000000000, "description": "PlumeLog 规则时间参数。"},
 					"status":       map[string]any{"type": "integer", "minimum": 0, "maximum": 1, "description": "0 停用，1 启用。"},
 					"hookServe":    map[string]any{"type": "integer", "minimum": 1, "maximum": 3, "description": "通知方式：1 钉钉，2 企业微信，3 飞书。"},
 				},
@@ -73,8 +73,8 @@ func mcpWriteToolDefinitions() []any {
 				"type": "object",
 				"properties": map[string]any{
 					"connectionId": mcpConnectionProperty(),
-					"appName":      map[string]any{"type": "string", "description": "Application name."},
-					"field":        map[string]any{"type": "string", "description": "Extend field key."},
+					"appName":      map[string]any{"type": "string", "description": "应用名。"},
+					"field":        map[string]any{"type": "string", "description": "扩展字段键。"},
 					"fieldName":    map[string]any{"type": "string", "description": "可读的字段显示名称。"},
 				},
 				"required": []any{"appName", "field", "fieldName"},
@@ -88,7 +88,7 @@ func mcpWriteToolDefinitions() []any {
 				"type": "object",
 				"properties": map[string]any{
 					"connectionId": mcpConnectionProperty(),
-					"appName":      map[string]any{"type": "string", "description": "Application name."},
+					"appName":      map[string]any{"type": "string", "description": "应用名。"},
 					"field":        map[string]any{"type": "string", "description": "要删除的扩展字段键。"},
 				},
 				"required": []any{"appName", "field"},

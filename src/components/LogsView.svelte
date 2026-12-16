@@ -260,6 +260,10 @@
     return content.length > 420 ? `${content.slice(0, 420)}…` : content;
   }
 
+  function hitKey(hit, index) {
+    return `${hit?.id || ""}:${hit?.index || ""}:${index}`;
+  }
+
   function serverClassLine(source) {
     const server = source?.serverName ? String(source.serverName) : "";
     const className = source?.className ? String(source.className) : "";
@@ -533,7 +537,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each hits as hit (hit.id + ":" + hit.index)}
+            {#each hits as hit, index (hitKey(hit, index))}
               {@const source = hit.source || {}}
               <tr
                 class:selected={selected && selected.id === hit.id}

@@ -421,6 +421,9 @@ func (c *plumeClient) extendDelete(ctx context.Context, values map[string]any) (
 	if pluginError != nil {
 		return nil, paramError(pluginError)
 	}
+	if pluginError := validateExtendFieldKey(field); pluginError != nil {
+		return nil, paramError(pluginError)
+	}
 	query := url.Values{}
 	query.Set("appName", appName)
 	query.Set("field", field)
@@ -545,6 +548,8 @@ func (c *plumeClient) alarmSetStatus(ctx context.Context, values map[string]any)
 	if c.cfg.readOnly {
 		return nil, errReadOnly
 	}
+	c.alarmMu.Lock()
+	defer c.alarmMu.Unlock()
 	id, pluginError := requiredStringParam(values, "id", 256, "id")
 	if pluginError != nil {
 		return nil, paramError(pluginError)
@@ -597,6 +602,8 @@ func (c *plumeClient) alarmDelete(ctx context.Context, values map[string]any) (a
 	if c.cfg.readOnly {
 		return nil, errReadOnly
 	}
+	c.alarmMu.Lock()
+	defer c.alarmMu.Unlock()
 	id, pluginError := requiredStringParam(values, "id", 256, "id")
 	if pluginError != nil {
 		return nil, paramError(pluginError)
@@ -695,6 +702,8 @@ func (c *plumeClient) alarmSave(ctx context.Context, values map[string]any) (any
 	if c.cfg.readOnly {
 		return nil, errReadOnly
 	}
+	c.alarmMu.Lock()
+	defer c.alarmMu.Unlock()
 	id := strings.TrimSpace(stringValue(values["id"]))
 	if id != "" {
 		if pluginError := validateFilterText(id, 256, "id"); pluginError != nil {
@@ -719,7 +728,11 @@ func (c *plumeClient) alarmSave(ctx context.Context, values map[string]any) (any
 	}
 
 	var rule map[string]any
-	if id != "" {
+	created := id == ""
+	if id == "" {
+		id = strconv.FormatInt(time.Now().UnixMilli(), 10)
+		rule = map[string]any{}
+	} else {
 		for _, item := range rules {
 			candidate, ok := item.(map[string]any)
 			if ok && stringValueOrSprint(candidate["id"]) == id {
@@ -728,12 +741,8 @@ func (c *plumeClient) alarmSave(ctx context.Context, values map[string]any) (any
 				break
 			}
 		}
-	}
-	created := rule == nil
-	if created {
-		rule = map[string]any{}
-		if id == "" {
-			id = strconv.FormatInt(time.Now().UnixMilli(), 10)
+		if rule == nil {
+			return nil, fmt.Errorf("Alert rule not found: %s", id)
 		}
 	}
 
@@ -788,8 +797,8 @@ func (c *plumeClient) alarmSave(ctx context.Context, values map[string]any) (any
 				return nil, paramError(invalidParams("hookServe must be 1 (DingTalk), 2 (WeCom), or 3 (Feishu)"))
 			}
 		default:
-			if number < 0 {
-				return nil, paramError(invalidParams(field + " must not be negative"))
+			if number < 0 || number > 1000000000 {
+				return nil, paramError(invalidParams(field + " must be between 0 and 1000000000"))
 			}
 		}
 		rule[field] = number

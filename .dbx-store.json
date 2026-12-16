@@ -3,12 +3,12 @@
   "description": "Browse and search PlumeLog distributed logs in DBX: connection provider plus log search, trace lookup, applications and extend fields, alert rules and monitor messages, server status and index diagnostics, and MCP/AI tools (read-only queries plus opt-in write tools for alert rules and extend fields).",
   "icon": "assets/plugin.svg",
   "license": "Apache-2.0",
-  "releaseNotes": "MCP 工具说明、参数说明和工具集名称改为中文（工具名保持不变），便于中文环境中在 MCP 能力页面查看和使用。",
+  "releaseNotes": "修复评审问题：MCP 显式指定未打开 connectionId 不再回落到其他已打开连接；save_alarm_rule 传入不存在的 id 会报错而不是静默新建；补全遗漏的中文参数说明；明确 range 与 fromMs/toMs 的优先级；状态输出不暴露登录用户名；增强 HTML 根路径回退、并发告警写保护和参数校验。",
   "localizations": {
     "zh-CN": {
       "name": "PlumeLog",
       "description": "在 DBX 中接入 PlumeLog 分布式日志：连接表单，以及日志检索、链路追踪、应用与扩展字段、告警规则与监控消息、服务状态与索引诊断；提供只读查询与可选的告警规则/扩展字段写入 MCP 工具。",
-      "releaseNotes": "MCP 工具说明、参数说明和工具集名称改为中文（工具名保持不变）。"
+      "releaseNotes": "修复评审问题：MCP 显式指定未打开 connectionId 不再回落到其他已打开连接；save_alarm_rule 传入不存在的 id 会报错而不是静默新建；补全遗漏的中文参数说明；明确 range 与 fromMs/toMs 的优先级；状态输出不暴露登录用户名；增强 HTML 根路径回退、并发告警写保护和参数校验。"
     }
   }
 }

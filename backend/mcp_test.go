@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode"
 )
 
 func mcpTextFromResult(t *testing.T, result any) string {
@@ -196,6 +197,9 @@ func TestMCPCallUsesLifecycleConnection(t *testing.T) {
 	statusText := mcpTextFromResult(t, result)
 	if !strings.Contains(statusText, "- runModel: redis") || !strings.Contains(statusText, "runSize=5") {
 		t.Fatalf("unexpected status output:\n%s", statusText)
+	}
+	if strings.Contains(statusText, "username") || strings.Contains(statusText, "admin") {
+		t.Fatalf("MCP status output must not expose the login username:\n%s", statusText)
 	}
 }
 
@@ -393,6 +397,23 @@ func TestMCPWriteTools(t *testing.T) {
 		t.Fatalf("update did not merge existing fields: %v", updateBody)
 	}
 
+	// Saving an unknown id must not silently create a rule.
+	missingRule := mcpCallPayload(t, handler, "save_alarm_rule", map[string]any{
+		"id": "missing-rule", "appName": "orders",
+	}, lifecycle)
+	if missingRule["isError"] != true {
+		t.Fatalf("expected missing rule error: %v", missingRule)
+	}
+	if text := missingRule["content"].([]any)[0].(map[string]any)["text"].(string); !strings.Contains(text, "Alert rule not found") {
+		t.Fatalf("unexpected missing-rule error: %q", text)
+	}
+	largeCount := mcpCallPayload(t, handler, "save_alarm_rule", map[string]any{
+		"appName": "orders", "errorCount": json.Number("1000000001"),
+	}, lifecycle)
+	if largeCount["isError"] != true {
+		t.Fatalf("expected large errorCount rejection: %v", largeCount)
+	}
+
 	// Reject invalid webhook URL and missing appName on create.
 	invalidWebhook := mcpCallPayload(t, handler, "save_alarm_rule", map[string]any{
 		"appName": "orders", "webhookUrl": "ftp://example.invalid/hook",
@@ -478,5 +499,149 @@ func TestMCPWriteToolsRejectReadOnlyConnection(t *testing.T) {
 		if !strings.Contains(strings.ToLower(text), "read-only") {
 			t.Fatalf("%s error should mention read-only: %q", testCase.tool, text)
 		}
+	}
+}
+
+func TestMCPExplicitUnknownConnectionDoesNotFallback(t *testing.T) {
+	fake := newFakePlumeServer(t)
+	handler := &plugin{clients: map[string]*plumeClient{}}
+	payload := testLifecyclePayload(fake.server.URL, "admin", "secret", "auto")
+	if _, pluginError := invokeHandler(t, handler, "connection/connect", payload); pluginError != nil {
+		t.Fatalf("connect error: %s", pluginError.Message)
+	}
+	before := len(fake.requestsFor("/getRunModel"))
+	result, pluginError := invokeHandler(t, handler, "mcp/call", map[string]any{
+		"tool":      "get_status",
+		"arguments": map[string]any{"connectionId": "conn-does-not-exist"},
+	})
+	if pluginError != nil {
+		t.Fatalf("mcp/call rpc error: %s", pluginError.Message)
+	}
+	body := result.(map[string]any)
+	if body["isError"] != true {
+		t.Fatalf("expected error for unknown explicit connection: %v", body)
+	}
+	text := body["content"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(text, "is not open") {
+		t.Fatalf("unexpected error text: %q", text)
+	}
+	if after := len(fake.requestsFor("/getRunModel")); after != before {
+		t.Fatalf("unknown explicit connection must not be redirected to the open connection (requests %d -> %d)", before, after)
+	}
+}
+
+func TestMCPLifecycleMissingBaseURLRejected(t *testing.T) {
+	fake := newFakePlumeServer(t)
+	handler := &plugin{clients: map[string]*plumeClient{}}
+	lifecycle := testLifecyclePayload(fake.server.URL, "admin", "secret", "auto")
+	lifecycle["connection"].(map[string]any)["external_config"] = map[string]any{"path_prefix": "auto"}
+	result, _ := invokeHandler(t, handler, "mcp/call", map[string]any{
+		"tool":      "get_status",
+		"arguments": map[string]any{},
+		"lifecycle": lifecycle,
+	})
+	body := result.(map[string]any)
+	if body["isError"] != true {
+		t.Fatalf("expected missing base_url error: %v", body)
+	}
+	text := body["content"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(text, "base_url") {
+		t.Fatalf("unexpected error text: %q", text)
+	}
+}
+
+func TestMCPTimeWindowExplicitTimesWinOverRange(t *testing.T) {
+	fromMs := int64(1700000000000)
+	toMs := int64(1700003600000)
+	gotFrom, gotTo, err := mcpTimeWindow(map[string]any{
+		"fromMs": fromMs,
+		"toMs":   toMs,
+		"range":  "7d",
+	}, "1h")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if gotFrom != fromMs || gotTo != toMs {
+		t.Fatalf("explicit times should win: got %d..%d want %d..%d", gotFrom, gotTo, fromMs, toMs)
+	}
+	gotFrom, gotTo, err = mcpTimeWindow(map[string]any{"range": "24h"}, "1h")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if gotTo-gotFrom != int64((24 * 60 * 60 * 1000)) {
+		t.Fatalf("range 24h window = %d ms", gotTo-gotFrom)
+	}
+	if _, _, err := mcpTimeWindow(map[string]any{"range": "bad"}, "1h"); err == nil {
+		t.Fatal("expected invalid range error")
+	}
+}
+
+func collectDescriptions(value any, out *[]string) {
+	switch typed := value.(type) {
+	case map[string]any:
+		if description, ok := typed["description"].(string); ok {
+			*out = append(*out, description)
+		}
+		for _, child := range typed {
+			collectDescriptions(child, out)
+		}
+	case []any:
+		for _, child := range typed {
+			collectDescriptions(child, out)
+		}
+	}
+}
+
+func hasHan(value string) bool {
+	for _, r := range value {
+		if unicode.Is(unicode.Han, r) {
+			return true
+		}
+	}
+	return false
+}
+
+func TestMCPDescriptionsAreChinese(t *testing.T) {
+	for _, rawTool := range append(mcpToolDefinitions(), mcpWriteToolDefinitions()...) {
+		tool := rawTool.(map[string]any)
+		name := tool["name"].(string)
+		var descriptions []string
+		collectDescriptions(tool, &descriptions)
+		if len(descriptions) == 0 {
+			t.Fatalf("tool %s has no descriptions", name)
+		}
+		for _, description := range descriptions {
+			if !hasHan(description) {
+				t.Fatalf("tool %s has a non-Chinese description: %q", name, description)
+			}
+		}
+	}
+
+	raw, err := os.ReadFile(filepath.Join("..", "manifest.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var manifest struct {
+		Contributions []map[string]any `json:"contributions"`
+	}
+	if err := json.Unmarshal(raw, &manifest); err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, contribution := range manifest.Contributions {
+		if contribution["type"] != "mcp" {
+			continue
+		}
+		found = true
+		var descriptions []string
+		collectDescriptions(contribution, &descriptions)
+		for _, description := range descriptions {
+			if !hasHan(description) {
+				t.Fatalf("manifest mcp description is not Chinese: %q", description)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("manifest has no mcp contribution")
 	}
 }

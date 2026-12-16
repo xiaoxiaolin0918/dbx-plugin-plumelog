@@ -109,7 +109,7 @@ func newAuthServer(t *testing.T, loginPath string, expectedUser, expectedPass st
 			probes.Add(1)
 			cookie, err := r.Cookie("JSESSIONID")
 			if err != nil || cookie.Value != "session-ok" {
-				_, _ = io.WriteString(w, `{"code":401}`)
+				_, _ = io.WriteString(w, "{\"code\":401}")
 				return
 			}
 			_, _ = io.WriteString(w, `"redis"`)
@@ -246,18 +246,18 @@ func TestConnectionAcceptsPlainTextRunModel(t *testing.T) {
 		case "/login":
 			logins++
 			http.SetCookie(w, &http.Cookie{Name: "JSESSIONID", Value: "ok", Path: "/"})
-			_, _ = io.WriteString(w, `{"code":null,"message":null,"logs":[],"data":null}`)
+			_, _ = io.WriteString(w, "{\"code\":null}")
 		case "/getRunModel":
 			probes++
 			if cookie, err := r.Cookie("JSESSIONID"); err != nil || cookie.Value != "ok" {
-				_, _ = io.WriteString(w, `{"code":401}`)
+				_, _ = io.WriteString(w, "{\"code\":401}")
 				return
 			}
 			w.Header().Set("Content-Type", "text/plain;charset=utf-8")
 			_, _ = io.WriteString(w, "redis")
 		case "/getQueueCounts":
 			if cookie, err := r.Cookie("JSESSIONID"); err != nil || cookie.Value != "ok" {
-				_, _ = io.WriteString(w, `{"code":401}`)
+				_, _ = io.WriteString(w, "{\"code\":401}")
 				return
 			}
 			_, _ = io.WriteString(w, `{"runSize":3,"traceSize":0}`)
@@ -299,5 +299,53 @@ func TestConnectionAcceptsPlainTextRunModel(t *testing.T) {
 	}
 	if probes < 3 {
 		t.Fatalf("probes=%d", probes)
+	}
+}
+
+func TestConnectionSkipsHTMLRootForPlumelogPrefix(t *testing.T) {
+	var loginCalls int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/plumelog/login" {
+			loginCalls++
+			http.SetCookie(w, &http.Cookie{Name: "JSESSIONID", Value: "plume", Path: "/"})
+			_, _ = io.WriteString(w, "{\"code\":null}")
+			return
+		}
+		if r.URL.Path == "/plumelog/getRunModel" {
+			if cookie, err := r.Cookie("JSESSIONID"); err != nil || cookie.Value != "plume" {
+				_, _ = io.WriteString(w, "{\"code\":401}")
+				return
+			}
+			w.Header().Set("Content-Type", "text/plain")
+			_, _ = io.WriteString(w, "redis")
+			return
+		}
+		// The root path serves an unrelated SPA page for every route.
+		w.Header().Set("Content-Type", "text/html")
+		_, _ = io.WriteString(w, "<html><body>other app</body></html>")
+	}))
+	defer server.Close()
+
+	values := testLifecyclePayload(server.URL, "plume", "secret", "auto")
+	configuration, pluginError := parseConnectionConfig(values)
+	if pluginError != nil {
+		t.Fatalf("parse config: %v", pluginError.Message)
+	}
+	client, err := newPlumeClient(configuration)
+	if err != nil {
+		t.Fatal(err)
+	}
+	runModel, err := client.checkConnection(context.Background())
+	if err != nil {
+		t.Fatalf("checkConnection: %v", err)
+	}
+	if runModel != "redis" {
+		t.Fatalf("runModel=%q", runModel)
+	}
+	if loginCalls != 1 {
+		t.Fatalf("loginCalls=%d", loginCalls)
+	}
+	if got := client.prefixForDisplay(); got != "/plumelog" {
+		t.Fatalf("resolved prefix=%q", got)
 	}
 }

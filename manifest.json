@@ -3,7 +3,7 @@
   "manifest_version": 1,
   "id": "io.github.xiaoxiaolin.plumelog",
   "name": "PlumeLog",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "publisher": "xiaoxiaolin",
   "description": "Browse and search PlumeLog distributed logs in DBX: connection provider plus log search, trace lookup, applications and extend fields, alert rules and monitor messages, server status and index diagnostics, and MCP/AI tools (read-only queries plus opt-in write tools for alert rules and extend fields).",
   "source": "https://github.com/xiaoxiaolin0918/dbx-plugin-plumelog",

@@ -89,7 +89,7 @@ func mcpToolDefinitions() []any {
 						},
 					},
 					"index":  map[string]any{"type": "string", "description": "可选，显式指定索引名或通配模式，将改用 /query 接口；默认按时间范围查询每日运行日志索引。"},
-					"range":  mcpRangeProperty("1h", "相对当前时间的窗口，忽略 fromMs/toMs 传入的时间。"),
+					"range":  mcpRangeProperty("1h", "相对当前时间的窗口；同时提供 fromMs/toMs 时以具体时间为准。"),
 					"fromMs": map[string]any{"type": "integer", "description": "时间窗口开始时间（Unix 毫秒时间戳）。"},
 					"toMs":   map[string]any{"type": "integer", "description": "时间窗口结束时间（Unix 毫秒时间戳，超过当前时间会被截断到当前时间）。"},
 					"order":  map[string]any{"type": "string", "enum": []any{"desc", "asc"}, "default": "desc", "description": "按 dtTime 排序：desc 最新优先，asc 最早优先。"},
@@ -108,7 +108,7 @@ func mcpToolDefinitions() []any {
 					"connectionId": mcpConnectionProperty(),
 					"traceId":      map[string]any{"type": "string", "description": "要查询的 Trace ID。"},
 					"app":          map[string]any{"type": "string", "description": "可选，应用名过滤。"},
-					"range":        mcpRangeProperty("7d", "相对当前时间的窗口，链路查询默认 7 天；忽略 fromMs/toMs 传入的时间。"),
+					"range":        mcpRangeProperty("7d", "相对当前时间的窗口，链路查询默认 7 天；同时提供 fromMs/toMs 时以具体时间为准。"),
 					"fromMs":       map[string]any{"type": "integer", "description": "时间窗口开始时间（Unix 毫秒时间戳）。"},
 					"toMs":         map[string]any{"type": "integer", "description": "时间窗口结束时间（Unix 毫秒时间戳，超过当前时间会被截断到当前时间）。"},
 					"size":         map[string]any{"type": "integer", "minimum": 1, "maximum": 200, "default": 100, "description": "最多返回的链路记录条数（1-200）。"},
@@ -160,7 +160,7 @@ func mcpToolDefinitions() []any {
 				"type": "object",
 				"properties": map[string]any{
 					"connectionId": mcpConnectionProperty(),
-					"range":        mcpRangeProperty("24h", "相对当前时间的窗口。"),
+					"range":        mcpRangeProperty("24h", "相对当前时间的窗口；同时提供 fromMs/toMs 时以具体时间为准。"),
 					"fromMs":       map[string]any{"type": "integer", "description": "时间窗口开始时间（Unix 毫秒时间戳）。"},
 					"toMs":         map[string]any{"type": "integer", "description": "时间窗口结束时间（Unix 毫秒时间戳，超过当前时间会被截断到当前时间）。"},
 					"size":         map[string]any{"type": "integer", "minimum": 1, "maximum": 100, "default": 20, "description": "最多返回的消息条数（1-100）。"},
@@ -272,12 +272,19 @@ func (p *plugin) resolveMCPClient(values map[string]any, arguments map[string]an
 				if existing := p.connectedClient(connectionID); existing != nil {
 					return existing, nil
 				}
-				if configuration, pluginError := parseConnectionConfig(map[string]any{"connection": connection}); pluginError == nil {
-					client, err := newPlumeClient(configuration)
-					if err == nil {
-						return client, nil
-					}
+				external, _ := connection["external_config"].(map[string]any)
+				if strings.TrimSpace(stringValue(external["base_url"])) == "" {
+					return nil, errors.New("PlumeLog lifecycle connection is missing external_config.base_url")
 				}
+				configuration, pluginError := parseConnectionConfig(map[string]any{"connection": connection})
+				if pluginError != nil {
+					return nil, fmt.Errorf("PlumeLog lifecycle connection is invalid: %s", pluginError.Message)
+				}
+				client, err := newPlumeClient(configuration)
+				if err != nil {
+					return nil, err
+				}
+				return client, nil
 			}
 		}
 	}
@@ -285,6 +292,7 @@ func (p *plugin) resolveMCPClient(values map[string]any, arguments map[string]an
 		if existing := p.connectedClient(connectionID); existing != nil {
 			return existing, nil
 		}
+		return nil, fmt.Errorf("PlumeLog connection %q is not open; open or attach it first", connectionID)
 	}
 	p.mutex.RLock()
 	defer p.mutex.RUnlock()
@@ -919,9 +927,6 @@ func formatMCPStatus(payload map[string]any) string {
 	}
 	fmt.Fprintf(&builder, "- serverUrl: %s\n", formatMCPValue(payload["baseUrl"]))
 	fmt.Fprintf(&builder, "- pathPrefix: %s\n", formatMCPValue(payload["pathPrefix"]))
-	if username := strings.TrimSpace(stringValue(payload["username"])); username != "" {
-		fmt.Fprintf(&builder, "- username: %s\n", username)
-	}
 	fmt.Fprintf(&builder, "- readOnly: %t\n", boolValue(payload["readOnly"]))
 	if warnings, ok := payload["warnings"].([]string); ok {
 		for _, warning := range warnings {
